@@ -48,12 +48,11 @@
       aria-label="Open EV AI Assistant"
     >
       <span class="ev-widget-avatar-box ev-widget-launcher-open-only" aria-hidden="true">
-        <img class="ev-widget-avatar-img" src="chatbot/assets/assistant-avatar.png" alt="EV Avatar" width="38" height="38" />
+        <img class="ev-widget-avatar-img" src="chatbot/assets/assistant-avatar.png" alt="EV Avatar" width="42" height="42" />
         <span class="ev-widget-online-dot"></span>
       </span>
       <span class="ev-widget-launcher-text ev-widget-launcher-open-only">
         <span class="ev-widget-launcher-title">Ask EV</span>
-        <span class="ev-widget-launcher-sub">APS AI Assistant</span>
       </span>
       <span class="ev-widget-launcher-close-icon" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -61,7 +60,7 @@
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </span>
-      <span class="ev-widget-launcher-title ev-widget-launcher-close-icon" style="color:#ffffff; margin-left:2px;">Close EV</span>
+      <span class="ev-widget-launcher-close-label">Close EV</span>
     </button>
   `;
 
