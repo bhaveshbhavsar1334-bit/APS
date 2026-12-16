@@ -17,6 +17,7 @@ Or serve with Python for local dev:
 
 ```bash
 # Python 3
+cd frontend
 python -m http.server 8080
 # then open http://localhost:8080
 ```
@@ -29,29 +30,19 @@ No npm, no build process, no dependencies to install.
 
 ```
 APS Web/
-├── index.html              ← Single-page app (all sections/pages)
-├── css/
-│   └── style.css           ← Complete stylesheet & design system
-├── js/
-│   └── main.js             ← Routing, product data, form, animations
-├── assets/
-│   └── images/             ← All product images extracted from catalog
-│       ├── page1_img1.png      ← APS logo (coloured triangle)
-│       ├── page2_img2.jpeg     ← Hero background (power lines at sunset)
-│       ├── page8_img1.jpeg     ← Jyoti Electronics logo
-│       ├── page8_img2.jpeg     ← Powertrac logo
-│       ├── page8_img3.jpeg     ← Vision Power Analytics logo
-│       ├── page8_img5.png      ← Mr. Paresh Shah portrait
-│       ├── page12_img1.png     ← Portcharge 15A photo
-│       ├── page13_img1.png     ← Portcharge 15A technical drawing
-│       ├── page15_img2.png     ← Portcharge Pro-50 photo
-│       ├── page17_img2.png     ← Portcharge Hybrid 20K Pro photo
-│       ├── page19_img1.png     ← SMC Trench Covers
-│       ├── page21_img1.png     ← INSU COAT / substation image
-│       ├── page23_img1.png     ← Copper bonded earthing rods + SRIP
-│       ├── page25_img1.png     ← Pipe-in-Cage (PiC) earthing
-│       └── page27_img1.png     ← Engineering services diagram
-└── README.md               ← This file
+├── frontend/
+│   ├── index.html              ← Single-page app (all sections/pages)
+│   ├── css/
+│   │   └── style.css           ← Complete stylesheet & design system
+│   ├── js/
+│   │   └── main.js             ← Routing, product data, form, animations
+│   ├── assets/
+│   │   └── images/             ← All product images extracted from catalog
+│   ├── robots.txt              ← Search engine crawler rules
+│   ├── sitemap.xml             ← SEO sitemap
+│   └── vercel.json             ← Frontend deployment config
+├── vercel.json                 ← Root deployment config (points to frontend)
+└── README.md                   ← Project documentation
 ```
 
 ---

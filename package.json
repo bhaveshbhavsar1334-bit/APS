@@ -1,0 +1,13 @@
+{
+  "name": "aps-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "APS Techno Services corporate website with integrated EV AI Assistant",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run-tests.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

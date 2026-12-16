@@ -1,4 +1,4 @@
-﻿/**
+/**
  * APS Techno Services — Main JavaScript
  * Pure vanilla JS, no dependencies.
  */
@@ -67,6 +67,10 @@ function navigate(page, extra) {
   document.querySelectorAll('[data-nav-link]').forEach(l => {
     l.classList.toggle('active', l.dataset.navLink === page);
   });
+  document.querySelectorAll('[data-mobile-nav-link]').forEach(l => {
+    l.classList.toggle('active', l.dataset.mobileNavLink === page);
+  });
+
 
   // Handle product detail
   if (page === 'product-detail' && extra) {
@@ -102,7 +106,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ===================================================
-   3. PRODUCT FILTER & SEARCH
+   3. PRODUCT & PROJECT FILTERS
    =================================================== */
 const productSearch = document.getElementById('product-search');
 const filterBtns = document.querySelectorAll('[data-filter]');
@@ -143,6 +147,31 @@ if (productSearch) {
     filterProducts();
   });
 }
+
+// Project Portfolio Category Filters
+document.addEventListener('click', (e) => {
+  const filterBtn = e.target.closest('.project-filter-btn');
+  if (!filterBtn) return;
+
+  const filter = filterBtn.dataset.projectFilter;
+  document.querySelectorAll('.project-filter-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-selected', 'false');
+  });
+  filterBtn.classList.add('active');
+  filterBtn.setAttribute('aria-selected', 'true');
+
+  const projectCards = document.querySelectorAll('.project-card-v2');
+  projectCards.forEach(card => {
+    const category = card.dataset.projectCategory;
+    if (filter === 'all' || category === filter || category === 'all') {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+});
+
 
 /* ===================================================
    4. SPECIFICATION ACCORDIONS
@@ -827,7 +856,7 @@ function initReveal() {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: 0.05, rootMargin: '0px 0px 80px 0px' });
 
   elements.forEach(el => observer.observe(el));
 }
@@ -892,16 +921,17 @@ if (enquiryForm) {
 
     // Build mailto link
     const data = Object.fromEntries(new FormData(enquiryForm));
-    const subject = encodeURIComponent(`Enquiry from ${data.name || 'Website'} — ${data.solution || 'General'}`);
+    const subject = encodeURIComponent(`Project Enquiry from ${data.name || 'Website'} — ${data.solution || 'General'}`);
     const body = encodeURIComponent(
       `Name: ${data.name || ''}\n` +
       `Organisation: ${data.org || ''}\n` +
       `Phone: ${data.phone || ''}\n` +
       `Email: ${data.email || ''}\n` +
-      `Solution of Interest: ${data.solution || ''}\n` +
-      `State / Location: ${data.state || ''}\n\n` +
-      `Message:\n${data.message || ''}\n\n` +
-      `---\nSubmitted via apstechnoservices.com`
+      `Service / Solution of Interest: ${data.solution || ''}\n` +
+      `State: ${data.state || ''}\n` +
+      `District / Substation Location: ${data.location || ''}\n\n` +
+      `Project Scope / Technical Description:\n${data.message || ''}\n\n` +
+      `---\nSubmitted via apstechnoservices.com Corporate Portal`
     );
 
     // Show success message
@@ -916,6 +946,278 @@ if (enquiryForm) {
     }, 800);
   });
 }
+
+/* ===================================================
+   7B. CORPORATE TECHNICAL SERVICES DATA & MODAL
+   =================================================== */
+const servicesData = {
+  'earthing-audit': {
+    badge: 'SERVICE 01 — SUBSTATION GROUNDING',
+    title: 'Earthing Audit & Technical Assessment',
+    overview: 'Comprehensive technical assessment of substation earthing systems, combining Wenner 4-pin soil resistivity profiling with grid integrity testing and software simulation to ensure personnel safety and protection tripping reliability.',
+    scope: [
+      'Wenner 4-pin method multi-depth soil resistivity profiling across switchyard perimeter and diagonals',
+      'Digital micro-ohmmeter measurement of all surface-to-grid risers and equipment frame bonding',
+      'Substation grid-to-earth impedance measurement and Ground Potential Rise (GPR) calculations',
+      'Tolerable vs actual touch and step potential analysis per IEEE 80 / IS 3043:2018 standards',
+      'Assessment of soil aggressiveness, corrosion rate, and subterranean conductor condition'
+    ],
+    process: [
+      'Phase 1: Pre-audit documentation review (substation SLD, equipment layouts, past fault history)',
+      'Phase 2: On-site soil resistivity measurements across switchyard diagonals under dry/wet conditions',
+      'Phase 3: Fall-of-Potential or injected current loop impedance testing across critical grounding points',
+      'Phase 4: Computational modeling and fault current distribution analysis',
+      'Phase 5: Comprehensive technical report with prioritized remedial action plan and CAD drawings'
+    ],
+    deliverables: [
+      'Full engineering assessment report stamped by qualified electrical engineers',
+      'Measured soil resistivity curves and 2-layer soil model calculations',
+      'Touch and step voltage contour maps and risk identification matrices',
+      'Remedial Bill of Materials (BOM) including conductor sizes, pit locations, and bonding upgrades'
+    ],
+    standards: 'IS 3043:2018, IEEE 80:2013, CEA (Measures Relating to Safety and Electric Supply) Regulations 2010'
+  },
+  'ict-coating': {
+    badge: 'SERVICE 02 — HIGH VOLTAGE INSULATION',
+    title: 'ICT Coating Services',
+    overview: 'Specialized Room Temperature Vulcanizing (RTV) silicone insulation coating engineered for high-voltage ceramic and porcelain insulators, transformer bushings, and switchyard equipment to eliminate pollution flashovers in severe industrial and coastal environments.',
+    scope: [
+      'De-energized surface cleaning, degreasing, and chemical surface preparation of porcelain/glass insulators',
+      'Airless spray application of certified RTV silicone elastomer coating to uniform dry film thickness (DFT)',
+      'Treatment of transformer bushings, CT/PT insulators, disconnector isolators, and bus post insulators',
+      'Quality control inspection including wet film thickness (WFT) and cross-hatch adhesion testing'
+    ],
+    process: [
+      'Phase 1: Site inspection and pollution severity evaluation (ESDD / NSDD measurements)',
+      'Phase 2: Shutdown coordination under authorized Permit-to-Work (PTW) protocols',
+      'Phase 3: High-pressure dry wipe and solvent degreasing of insulator shed surfaces',
+      'Phase 4: Precision application using specialized HV coating equipment and protective masking',
+      'Phase 5: Curing inspection, thickness measurement, and energization clearance handover'
+    ],
+    deliverables: [
+      'Insulator surface condition report before and after coating application',
+      'Dry Film Thickness (DFT) certification logs across all treated substation assets',
+      'Warranty certificate and expected multi-year service life documentation',
+      'Maintenance guidelines eliminating periodic insulator water-washing cycles'
+    ],
+    standards: 'IEC 60815, IEEE 1523, CIGRE WG B2.03 Application Guidelines'
+  },
+  'project-support': {
+    badge: 'SERVICE 03 — SITE COORDINATION',
+    title: 'Power Utility Project Support',
+    overview: 'Professional technical coordination, shutdown planning, and on-ground project execution support for state transmission and distribution utility projects from 132kV to 765kV.',
+    scope: [
+      'Technical liaison with utility Chief Engineers, Superintending Engineers, and Executive Engineers',
+      'Formulation of Permit-to-Work (PTW) shutdown schedules to minimize power disruption',
+      'Site supervision of specialized electrical contractors and equipment erectors',
+      'Bill of Quantities (BOQ) tracking, milestone certification, and progress reporting'
+    ],
+    process: [
+      'Stage 1: Work scope definition and technical alignment with utility divisional offices',
+      'Stage 2: Preparation of detailed work execution methodology and site safety plans',
+      'Stage 3: Mobilization of skilled manpower and certified testing instruments',
+      'Stage 4: Active site coordination during planned transmission shutdowns',
+      'Stage 5: Testing, commissioning assistance, and work order closure dossiers'
+    ],
+    deliverables: [
+      'Daily and weekly site execution progress reports with photographic logs',
+      'Joint measurement sheets (JMS) signed by divisional executive engineers',
+      'Safety compliance and incident-free execution records',
+      'Comprehensive handover dossier for final commercial billing and asset capitalization'
+    ],
+    standards: 'State Grid Codes, CEA Safety Standards, Utility Standard Operating Procedures'
+  },
+  'infrastructure-services': {
+    badge: 'SERVICE 04 — SUBSTATION INFRASTRUCTURE',
+    title: 'Electrical Infrastructure Services',
+    overview: 'Turnkey electrical infrastructure upgrades for live substations, including fire-retardant SMC trench covers, maintenance-free copper-bonded earth pit installation, and daylight harvesting systems.',
+    scope: [
+      'Assessment and physical replacement of hazardous, heavy concrete cable trench covers with SMC covers',
+      'Boring, chemical treatment, and installation of maintenance-free copper-bonded earth pits',
+      'Installation of Skypipe daylight harvesting systems in substation control buildings',
+      'Civil restoration, cable trench waterproofing, and switchyard perimeter safety'
+    ],
+    process: [
+      'Step 1: Substation physical audit and dimensional survey of trench spans and earth points',
+      'Step 2: Engineering specification and manufacturing of heavy-duty SMC panels to load ratings',
+      'Step 3: Phased site delivery and installation without interrupting operational cables',
+      'Step 4: Deep-earth borehole drilling, rod bonding, and SRIP backfill installation',
+      'Step 5: Post-installation resistance measurement and load-test verification'
+    ],
+    deliverables: [
+      'Substation infrastructure condition audit and as-built trench layout diagrams',
+      'Material test certificates (dielectric strength, flame retardancy, flexural strength)',
+      'Individual earth pit resistance certificates with GPS coordinates',
+      'Handover warranty documents (30-year design life for copper bonded pits)'
+    ],
+    standards: 'UL 467, IEC 62561-2, IS 3043, BS EN 124'
+  },
+  'inspection-reporting': {
+    badge: 'SERVICE 05 — QUALITY ASSURANCE',
+    title: 'Technical Inspection & Reporting',
+    overview: 'Independent technical inspection, electrical safety auditing, and baseline verification for power utility equipment, switchyards, and auxiliary networks.',
+    scope: [
+      'Substation earth electrode resistance measurement using 3-point fall-of-potential',
+      'Panel-wise earth loop impedance (ELI) testing across ACDBs, DC panels, and yard kiosks',
+      'Thermographic and physical inspection of connections, isolator jaws, and bus joints',
+      'Verification of battery bank internal resistances and DC auxiliary system health'
+    ],
+    process: [
+      'Step 1: Alignment on inspection scope and test protocol with utility quality team',
+      'Step 2: Deployment of calibrated NABL-traceable digital testing instruments',
+      'Step 3: Systematic measurement and logging across all substation bays',
+      'Step 4: Data analysis, comparison against historical baselines and permissible limits',
+      'Step 5: Delivery of formal inspection report with photographic evidence'
+    ],
+    deliverables: [
+      'Comprehensive technical inspection report with bay-by-bay observation tables',
+      'Non-conformance and defect log with risk-severity ratings (High/Medium/Low)',
+      'Calibrated test certificate extracts and instrument calibration validity proofs',
+      'Actionable engineering recommendations for immediate corrective action'
+    ],
+    standards: 'IS 3043, IEEE 450, IEC 60076, CEA Electrical Safety Regulations'
+  },
+  'execution-documentation': {
+    badge: 'SERVICE 06 — PROJECT DELIVERY',
+    title: 'Project Execution & Documentation',
+    overview: 'Full lifecycle project execution and rigorous technical documentation ensuring that utility contracts are completed on schedule, within specifications, and with complete archival records.',
+    scope: [
+      'Turnkey site planning, logistics management, and material staging for utility contracts',
+      'Preparation of detailed project schedules (Gantt charts) and resource allocation',
+      'Management of testing, pre-commissioning checks, and joint verification with inspectors',
+      'Creation of comprehensive archival dossiers, single-line diagrams, and warranty records'
+    ],
+    process: [
+      'Stage 1: Contract kickoff, technical document submission, and approval review',
+      'Stage 2: Material dispatch inspection and site staging in coordination with utility stores',
+      'Stage 3: On-ground execution adhering to approved drawings and standard protocols',
+      'Stage 4: Joint pre-commissioning testing with utility executive engineers',
+      'Stage 5: Final completion certificate issuance and archival handover'
+    ],
+    deliverables: [
+      'Approved Quality Assurance Plan (QAP) and Inspection Test Plans (ITP)',
+      'As-built Single Line Diagrams (SLD) and physical installation drawings',
+      'Final Work Completion Certificate signed by utility authorities',
+      'Operations, Maintenance, and Warranty dossier for station engineers'
+    ],
+    standards: 'Utility Contractual Specifications, ISO 9001 Quality Management Guidelines'
+  }
+};
+
+function openServiceModal(key) {
+  const service = servicesData[key];
+  if (!service) return;
+
+  const modal = document.getElementById('service-modal');
+  const badgeEl = document.getElementById('modal-service-badge');
+  const titleEl = document.getElementById('modal-service-title');
+  const bodyEl = document.getElementById('modal-service-body');
+  const enquireBtn = document.getElementById('modal-enquire-btn');
+
+  if (!modal || !bodyEl) return;
+
+  badgeEl.textContent = service.badge;
+  titleEl.textContent = service.title;
+
+  bodyEl.innerHTML = `
+    <div class="corp-modal-section">
+      <h4 class="corp-modal-section-title">Service Overview</h4>
+      <p>${service.overview}</p>
+    </div>
+
+    <div class="corp-modal-section">
+      <h4 class="corp-modal-section-title">Scope of Work</h4>
+      <ul class="corp-modal-list">
+        ${service.scope.map(s => `<li>${s}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="corp-modal-section">
+      <h4 class="corp-modal-section-title">Technical Process & Execution</h4>
+      <ul class="corp-modal-list">
+        ${service.process.map(p => `<li>${p}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="corp-modal-section">
+      <h4 class="corp-modal-section-title">Deliverables</h4>
+      <ul class="corp-modal-list">
+        ${service.deliverables.map(d => `<li>${d}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="corp-modal-section">
+      <h4 class="corp-modal-section-title">Applicable Standards</h4>
+      <p style="font-family:var(--font-mono); font-size:0.85rem; color:var(--deep-navy); font-weight:600">
+        ${service.standards}
+      </p>
+    </div>
+  `;
+
+  if (enquireBtn) {
+    enquireBtn.onclick = () => {
+      closeServiceModal();
+      prefillServiceEnquiry(service.title);
+    };
+  }
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeServiceModal() {
+  const modal = document.getElementById('service-modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+// Modal Backdrop Click & ESC key
+document.addEventListener('click', (e) => {
+  const modal = document.getElementById('service-modal');
+  if (modal && e.target === modal) {
+    closeServiceModal();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeServiceModal();
+  }
+});
+
+function prefillServiceEnquiry(serviceName) {
+  navigate('contact');
+  setTimeout(() => {
+    const solutionSelect = document.getElementById('enquiry-solution');
+    if (solutionSelect) {
+      let found = false;
+      for (let i = 0; i < solutionSelect.options.length; i++) {
+        if (solutionSelect.options[i].value === serviceName || solutionSelect.options[i].text.includes(serviceName)) {
+          solutionSelect.selectedIndex = i;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        solutionSelect.value = serviceName;
+      }
+      validateField(solutionSelect);
+    }
+    const formElement = document.getElementById('enquiry-form');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 150);
+}
+
+// Expose modal and prefill to global window
+window.openServiceModal = openServiceModal;
+window.closeServiceModal = closeServiceModal;
+window.prefillServiceEnquiry = prefillServiceEnquiry;
+
 
 /* ===================================================
    8. COUNTER ANIMATION (stats)
@@ -945,7 +1247,7 @@ function initCounters() {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.5 });
+  }, { threshold: 0.2 });
 
   counters.forEach(c => observer.observe(c));
 }

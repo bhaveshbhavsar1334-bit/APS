@@ -1,0 +1,238 @@
+/* =====================================================
+   EV Corner Chatbot Widget — Isolated Launcher & Frame
+   Does not alter any existing APS Website styles.
+   ===================================================== */
+
+#ev-chatbot-root {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 9999;
+  font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  pointer-events: none;
+}
+
+#ev-chatbot-root * {
+  box-sizing: border-box;
+}
+
+.ev-widget-launcher {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 15px 7px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 160, 13, 0.45);
+  background: linear-gradient(135deg, #111827 0%, #162235 100%);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  margin-left: auto;
+}
+
+.ev-widget-launcher:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.8);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38), 0 0 18px rgba(229, 160, 13, 0.22);
+}
+
+.ev-widget-launcher:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+.ev-widget-avatar-box {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1.5px solid rgba(245, 158, 11, 0.7);
+  overflow: visible;
+}
+
+.ev-widget-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.ev-widget-online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #111827;
+}
+
+.ev-widget-launcher-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.ev-widget-launcher-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.ev-widget-launcher-sub {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #f59e0b;
+}
+
+.ev-widget-launcher-close-icon {
+  display: none;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+}
+
+#ev-chatbot-root.is-open .ev-widget-launcher-open-only {
+  display: none;
+}
+
+#ev-chatbot-root.is-open .ev-widget-launcher-close-icon {
+  display: inline-flex;
+}
+
+#ev-chatbot-root.is-open .ev-widget-launcher {
+  padding: 10px 14px;
+}
+
+/* Floating Panel */
+.ev-widget-panel {
+  pointer-events: auto;
+  position: fixed;
+  right: 22px;
+  bottom: 84px;
+  width: min(420px, calc(100vw - 24px));
+  height: min(640px, calc(100dvh - 104px));
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(17, 24, 39, 0.16);
+  box-shadow: 0 24px 60px rgba(11, 15, 23, 0.34), 0 4px 18px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transform-origin: bottom right;
+  visibility: hidden;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease, width 0.22s ease, height 0.22s ease;
+}
+
+#ev-chatbot-root.is-open .ev-widget-panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+}
+
+#ev-chatbot-root.is-expanded .ev-widget-panel {
+  width: min(820px, calc(100vw - 32px));
+  height: min(820px, calc(100dvh - 100px));
+}
+
+.ev-widget-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, #111827 0%, #172336 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(229, 160, 13, 0.28);
+  flex-shrink: 0;
+}
+
+.ev-widget-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ev-widget-bar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+.ev-widget-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ev-widget-bar-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ev-widget-bar-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f59e0b;
+  border-color: rgba(229, 160, 13, 0.35);
+}
+
+.ev-widget-frame {
+  width: 100%;
+  flex: 1;
+  border: none;
+  background: #f9fbfa;
+  display: block;
+}
+
+@media (max-width: 540px) {
+  #ev-chatbot-root {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .ev-widget-panel,
+  #ev-chatbot-root.is-expanded .ev-widget-panel {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+
+  #ev-chatbot-root.is-open .ev-widget-launcher {
+    display: none;
+  }
+
+  .ev-widget-bar-expand {
+    display: none;
+  }
+}
