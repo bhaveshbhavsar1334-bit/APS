@@ -379,6 +379,65 @@ async function runServerIntegrationChecks() {
   } finally {
     await new Promise((r) => server.close(r));
   }
+  // 3. Server failover tests: HTTP 503 & mid-stream SSE 503 recovery
+  const failoverFetch = async (url) => {
+    if (url.includes("gemini-3.5-flash-lite:streamGenerateContent")) {
+      const badSse = [
+        'data: {"candidates":[{"content":{"parts":[{"text":"Partial "}]}}]}\n\n',
+        'data: {"error":{"code":503,"message":"high demand"}}\n\n'
+      ].join("");
+      const encoder = new TextEncoder();
+      return {
+        ok: true,
+        status: 200,
+        body: new ReadableStream({
+          start(c) {
+            c.enqueue(encoder.encode(badSse));
+            c.close();
+          }
+        })
+      };
+    }
+    if (url.includes("gemini-3.5-flash-lite:generateContent")) {
+      return { ok: false, status: 503, json: async () => ({ error: { code: 503 } }) };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: "Recovered EV response" }] } }]
+      })
+    };
+  };
+
+  const failoverServer = createAppServer({ apiKey: SECRET, fetchImpl: failoverFetch });
+  await new Promise((r) => failoverServer.listen(0, "127.0.0.1", r));
+  const failPort = failoverServer.address().port;
+  try {
+    const recStream = await makeRequest(
+      failPort,
+      "POST",
+      "/api/generate",
+      { model: "gemini-3.5-flash-lite", contents: [{ role: "user", parts: [{ text: "Services?" }] }], stream: true },
+      { "X-Forwarded-For": "10.0.0.55" }
+    );
+    assert.strictEqual(recStream.status, 200);
+    assert(recStream.body.includes('"reset":true'), "Mid-stream failover must emit reset control frame");
+    assert(recStream.body.includes("Recovered EV response"), "Mid-stream failover must deliver backup model text");
+    assert(!recStream.body.includes('"error":'), "Recovered stream must not emit client error");
+
+    const recSync = await makeRequest(
+      failPort,
+      "POST",
+      "/api/generate",
+      { model: "gemini-3.5-flash-lite", contents: [{ role: "user", parts: [{ text: "Products?" }] }], stream: false },
+      { "X-Forwarded-For": "10.0.0.56" }
+    );
+    assert.strictEqual(recSync.status, 200);
+    assert.strictEqual(JSON.parse(recSync.body).text, "Recovered EV response");
+  } finally {
+    await new Promise((r) => failoverServer.close(r));
+  }
 }
 
 async function main() {

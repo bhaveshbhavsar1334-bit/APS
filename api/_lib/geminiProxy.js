@@ -9,7 +9,8 @@ const MAX_TEXT_CHARS = 150000;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_GENERATE_MAX = 20;
 const RATE_LIMIT_MODELS_MAX = 30;
-const UPSTREAM_TIMEOUT_MS = 25000;
+const UPSTREAM_TIMEOUT_MS = 35000;
+const PER_ATTEMPT_TIMEOUT_MS = 12000;
 
 const ALLOWED_INLINE_MIMES = new Set([
   "image/png",
@@ -20,10 +21,13 @@ const ALLOWED_INLINE_MIMES = new Set([
 ]);
 
 const DEFAULT_FALLBACK_MODELS = [
-  "gemini-3.5-flash-lite",
-  "gemini-3.8-flash",
-  "gemini-flash-latest"
+  "gemini-3.1-flash-lite",
+  "gemini-3-flash-preview",
+  "gemini-flash-lite-latest",
+  "gemini-3.5-flash-lite"
 ];
+
+const RETRYABLE_UPSTREAM_STATUSES = new Set([404, 429, 500, 502, 503, 504]);
 
 const NON_CHAT_MODEL_RE = /(-tts\b|-image\b|transcribe|computer-use|robotics|lyria|nano-banana|antigravity|gemma)/i;
 
@@ -152,7 +156,7 @@ async function readJsonBody(req) {
 function sanitizeModelId(rawModel) {
   const model = typeof rawModel === "string" && rawModel.trim()
     ? rawModel.trim()
-    : "gemini-3.5-flash-lite";
+    : "gemini-3.1-flash-lite";
   if (!/^[a-zA-Z0-9._-]{2,80}$/.test(model)) {
     return null;
   }
@@ -308,55 +312,153 @@ async function resolveFallbackModelServer(apiKey, fetchImpl) {
   }
 }
 
+async function fetchWithAttemptTimeout(fetchImpl, url, options, outerSignal, timeoutMs = PER_ATTEMPT_TIMEOUT_MS) {
+  const attemptCtrl = new AbortController();
+  const onOuterAbort = () => attemptCtrl.abort();
+  if (outerSignal) {
+    if (outerSignal.aborted) {
+      attemptCtrl.abort();
+    } else {
+      outerSignal.addEventListener("abort", onOuterAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => attemptCtrl.abort(), timeoutMs);
+  try {
+    return await fetchImpl(url, { ...options, signal: attemptCtrl.signal });
+  } finally {
+    clearTimeout(timer);
+    if (outerSignal) {
+      outerSignal.removeEventListener("abort", onOuterAbort);
+    }
+  }
+}
+
 async function fetchUpstreamWithFallbacks({ apiKey, model, method, payload, signal, fetchImpl }) {
   const sendOnce = (mode, targetModel, targetPayload) => {
     const url = buildUpstreamUrl(mode, targetModel, method);
-    return fetchImpl(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
+    return fetchWithAttemptTimeout(
+      fetchImpl,
+      url,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify(targetPayload)
       },
-      body: JSON.stringify(targetPayload),
       signal
-    });
+    );
   };
 
   let activeMode = "aiStudio";
   let activeModel = model;
   let activePayload = payload;
-  let res = await sendOnce(activeMode, activeModel, activePayload);
+  let res = null;
+  let lastErr = null;
+
+  try {
+    res = await sendOnce(activeMode, activeModel, activePayload);
+  } catch (err) {
+    if (signal && signal.aborted) throw err;
+    lastErr = err;
+  }
 
   // Automatic Vertex AI Express fallback for AQ.-prefixed GCP Express keys
-  if (!res.ok && (res.status === 400 || res.status === 401 || res.status === 403)) {
-    const vertexRes = await sendOnce("vertexExpress", activeModel, activePayload);
-    if (vertexRes.ok || (vertexRes.status !== 401 && vertexRes.status !== 403)) {
-      res = vertexRes;
-      activeMode = "vertexExpress";
+  if (res && !res.ok && (res.status === 400 || res.status === 401 || res.status === 403)) {
+    try {
+      const vertexRes = await sendOnce("vertexExpress", activeModel, activePayload);
+      if (vertexRes.ok || (vertexRes.status !== 401 && vertexRes.status !== 403)) {
+        res = vertexRes;
+        activeMode = "vertexExpress";
+      }
+    } catch {
+      // keep existing res
     }
   }
 
   // Retry without thinkingConfig if a model rejects thinkingBudget
-  if (!res.ok && res.status === 400 && activePayload.generationConfig?.thinkingConfig) {
+  if (res && !res.ok && res.status === 400 && activePayload.generationConfig?.thinkingConfig) {
     const stripped = {
       ...activePayload,
       generationConfig: { ...activePayload.generationConfig }
     };
     delete stripped.generationConfig.thinkingConfig;
     activePayload = stripped;
-    res = await sendOnce(activeMode, activeModel, activePayload);
-  }
-
-  // Fallback model resolution on 404
-  if (!res.ok && res.status === 404 && activeMode === "aiStudio") {
-    const fallbackModel = await resolveFallbackModelServer(apiKey, fetchImpl);
-    if (fallbackModel && fallbackModel !== activeModel) {
-      activeModel = fallbackModel;
+    try {
       res = await sendOnce(activeMode, activeModel, activePayload);
+    } catch (err) {
+      if (signal && signal.aborted) throw err;
+      lastErr = err;
+      res = null;
     }
   }
 
+  // Retry across resilient fallback models on attempt timeout, 404, or transient capacity errors (429/5xx)
+  const shouldFailover = !res || (!res.ok && RETRYABLE_UPSTREAM_STATUSES.has(res.status));
+  if (shouldFailover) {
+    const candidates = [...DEFAULT_FALLBACK_MODELS];
+    if (res && res.status === 404 && activeMode === "aiStudio") {
+      const discovered = await resolveFallbackModelServer(apiKey, fetchImpl);
+      if (discovered && !candidates.includes(discovered)) {
+        candidates.unshift(discovered);
+      }
+    }
+    for (const candidateModel of candidates) {
+      if (candidateModel === activeModel) continue;
+      if (signal && signal.aborted) break;
+      try {
+        const retryRes = await sendOnce(activeMode, candidateModel, activePayload);
+        res = retryRes;
+        activeModel = candidateModel;
+        if (retryRes.ok || !RETRYABLE_UPSTREAM_STATUSES.has(retryRes.status)) {
+          break;
+        }
+      } catch (err) {
+        if (signal && signal.aborted) throw err;
+        lastErr = err;
+      }
+    }
+  }
+
+  if (!res) {
+    throw lastErr || new Error("Upstream AI request timed out.");
+  }
+
   return { res, model: activeModel, mode: activeMode };
+}
+
+async function fetchNonStreamRecovery({ apiKey, failedModel, payload, signal, fetchImpl }) {
+  const candidates = DEFAULT_FALLBACK_MODELS.filter((m) => m !== failedModel);
+  for (const candidateModel of candidates) {
+    if (signal && signal.aborted) break;
+    try {
+      const url = buildUpstreamUrl("aiStudio", candidateModel, "generateContent");
+      const res = await fetchWithAttemptTimeout(
+        fetchImpl,
+        url,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify(payload)
+        },
+        signal
+      );
+      if (!res.ok) continue;
+      const json = await res.json();
+      const parts = json?.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
+      if (text.trim()) {
+        return { ok: true, model: candidateModel, text };
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+  return { ok: false };
 }
 
 async function handleGenerateRequest(req, res, deps = {}) {
@@ -432,6 +534,7 @@ async function handleGenerateRequest(req, res, deps = {}) {
     const reader = upstream.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
+    let emittedAnyText = false;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -449,6 +552,22 @@ async function handleGenerateRequest(req, res, deps = {}) {
         try {
           const parsed = JSON.parse(jsonStr);
           if (parsed.error) {
+            const recovery = await fetchNonStreamRecovery({
+              apiKey,
+              failedModel: resolvedModel,
+              payload: validated.upstreamPayload,
+              signal: controller.signal,
+              fetchImpl
+            });
+            if (recovery.ok) {
+              if (emittedAnyText) {
+                res.write(`data: ${JSON.stringify({ reset: true })}\n\n`);
+              }
+              res.write(`data: ${JSON.stringify({ text: recovery.text })}\n\n`);
+              res.write("data: [DONE]\n\n");
+              res.end();
+              return;
+            }
             res.write(`data: ${JSON.stringify({ error: safeClientErrorMessage(parsed.error.code || 500) })}\n\n`);
             res.end();
             return;
@@ -457,6 +576,7 @@ async function handleGenerateRequest(req, res, deps = {}) {
           if (Array.isArray(parts)) {
             const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
             if (text) {
+              emittedAnyText = true;
               res.write(`data: ${JSON.stringify({ text })}\n\n`);
             }
           }
@@ -473,6 +593,7 @@ async function handleGenerateRequest(req, res, deps = {}) {
         if (Array.isArray(parts)) {
           const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
           if (text) {
+            emittedAnyText = true;
             res.write(`data: ${JSON.stringify({ text })}\n\n`);
           }
         }

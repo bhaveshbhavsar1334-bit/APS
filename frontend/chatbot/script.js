@@ -10,7 +10,7 @@
   const STORAGE_PREFS = "gemini_assistant_prefs_v2";
 
   const DEFAULT_PREFS = {
-    model: "gemini-3.5-flash-lite",
+    model: "gemini-3.1-flash-lite",
     customModel: "",
     language: "auto",
     voiceName: "auto",
@@ -231,9 +231,9 @@
 
   function getActiveModel() {
     if (prefs.model === "custom") {
-      return (prefs.customModel || "gemini-3.5-flash-lite").trim();
+      return (prefs.customModel || "gemini-3.1-flash-lite").trim();
     }
-    return prefs.model || "gemini-3.5-flash-lite";
+    return prefs.model || "gemini-3.1-flash-lite";
   }
 
   /* ==============================
@@ -244,8 +244,13 @@
       const savedPrefs = JSON.parse(localStorage.getItem(STORAGE_PREFS) || "null");
       if (savedPrefs && typeof savedPrefs === "object") {
         delete savedPrefs.rememberApiKey;
-        if (savedPrefs.model === "gemini-2.5-flash") {
-          savedPrefs.model = "gemini-3.5-flash-lite";
+        if (
+          savedPrefs.model === "gemini-2.5-flash" ||
+          savedPrefs.model === "gemini-2.5-flash-lite" ||
+          savedPrefs.model === "gemini-3.5-flash-lite" ||
+          savedPrefs.model === "gemini-flash-latest"
+        ) {
+          savedPrefs.model = "gemini-3.1-flash-lite";
         }
         savedPrefs.activeBotId = "ev";
         prefs = { ...DEFAULT_PREFS, ...savedPrefs };
@@ -1178,10 +1183,146 @@
     return { ok: true, text: json.text || "", model: json.model };
   }
 
+  function getLocalApsFallback(queryText) {
+    const q = String(queryText || "").toLowerCase();
+
+    if (/compare|portcharge|charger|15a|pro-50|pro 50|hybrid|20k|battery/i.test(q)) {
+      return [
+        "### APS Portcharge DC Battery Chargers",
+        "",
+        "| Model | Output Range | Input | Key Features |",
+        "|---|---|---|---|",
+        "| **Portcharge 15A** | 0–40V DC, 15A (600W) | 230VAC 1-Phase | IP54, fan-free, ≥90% eff., <1% ripple, 7 protections |",
+        "| **Portcharge Pro-50** | 48–300V DC, 0.5–50A | 260–485V 3-Phase | 7-inch touchscreen, 48V/110V/220V programs, IP42, 28 kg trolley, 10 protections |",
+        "| **Portcharge Hybrid 20K Pro** | 48–750V DC (48–300V battery / 300–750V EV), 50A (20kW) | 415V 3-Phase | >95% eff., CCS, OCPP 1.6, ISO15118, LAN/WiFi/GSM, IP54, 28 kg |",
+        "",
+        "- **Also available:** Dual Output Portable Charger (`48V/50A + 220V/40A` from single-phase input with 10 kVA petrol/LPG genset).",
+        "- **Deployment:** 40+ EHV units commissioned across MSETCL zones (2019–2023).",
+        "- For quotations or specifications: **+91 90 21 535 777** | **info.apstech@gmail.com**"
+      ].join("\n");
+    }
+
+    if (/smc|trench|cover/i.test(q)) {
+      return [
+        "### SMC Chequered-Plate Cable Trench Covers",
+        "- **Material:** Sheet Moulding Compound (SMC), grey chequered anti-skid surface",
+        "- **Dimensions:** Length **200 mm to 1,600 mm**, width **330 mm**, thickness **5 mm / 10 mm**, base support angle **35 × 35 mm**",
+        "- **Key Advantages:** Lightweight (single-person handling), self-extinguishing fire retardant, anti-corrosive, zero scrap resale value (anti-theft), **30-year life expectancy**",
+        "- **Track Record:** 10+ years continuous supply across MSETCL transmission divisions.",
+        "- Contact our engineering desk for BOQ & load ratings: **+91 90 21 535 777** | **info.apstech@gmail.com**"
+      ].join("\n");
+    }
+
+    if (/insu\s*coat|coating|rtv|ict|99kv|insulator/i.test(q)) {
+      return [
+        "### INSU COAT & ICT High-Voltage Insulation Coating",
+        "- **Electric Strength:** Tested up to **99kV**, compliant with **IS 2584:1963**",
+        "- **Thermal Stability:** Up to **250°C** (RTV silicone system stable from −50°C to +250°C)",
+        "- **Resilience:** Fire retardant, UV-resistant, transformer oil, acid/alkali, saline/coastal & puncture resistant",
+        "- **Applications & Benefits:** Busbars, transformer bushings, porcelain/glass insulators — prevents pollution flashovers, NDR trippings, corona losses, electricity theft, and accidental wildlife/human contact",
+        "- **Standards:** IS 2584:1963, IEC 60815, IEEE 1523, CIGRE WG B2.03",
+        "- Request site inspection: **+91 90 21 535 777** | **info.apstech@gmail.com**"
+      ].join("\n");
+    }
+
+    if (/earthing|audit|grounding|pic|pipe-in-cage|copper|srip/i.test(q)) {
+      return [
+        "### APS Earthing Audits & Maintenance-Free Earthing Systems",
+        "1. **EHV Substation Earthing Health Assessment (92+ Substations for MSETCL & MPPTCL):**",
+        "   - Wenner 4-pin soil resistivity profiling, grid/riser micro-ohmmeter checks, Fall-of-Potential / loop impedance, GPR & touch/step potential modeling, CAD layouts & BOM per **IS 3043:2018**, **IEEE 80:2013**, and **CEA Regulations 2010**.",
+        "2. **Maintenance-Free Copper Bonded Earthing + SRIP (1,196+ Pits at MSETCL):**",
+        "   - 99.9% pure molecularly bonded copper rods (`>600 N/mm²` tensile, `55 kA rms/s`), **UL 467 & IEC 62561-2** certified, eco-friendly SRIP compound, **30-year life**.",
+        "3. **Pipe-in-Cage (PiC) Earthing System (GUVNL/GPRD Spec):**",
+        "   - 3,000 mm IS 1161 GI pipe (`150-micron` hot-dip galvanized) inside `2,890 × 150 mm` perforated cage (`≥80-micron` IS 4736), factory-filled EEM (`<0.2 Ω-m`), **20kA 1s withstand**, `20kV/mm` enamel top coat, **±10% 5-year resistance guarantee**, **15-year life** (`IS 3043`, `IEC 62561-7`, `IEEE 80`).",
+        "",
+        "For audit scheduling: **+91 90 21 535 777** | **info.apstech@gmail.com**"
+      ].join("\n");
+    }
+
+    if (/service|study|studies|diagnostic|lightning|eli|harmonic|daylight|skypipe/i.test(q)) {
+      return [
+        "### APS Core Engineering Services & Diagnostic Studies",
+        "**6 Core Services:**",
+        "1. **Earthing Audit & Technical Assessment** (IS 3043:2018, IEEE 80:2013)",
+        "2. **ICT Coating Services** (99kV RTV silicone insulation, IEC 60815)",
+        "3. **Power Utility Project Support** (132kV–765kV PTW outages, BOQ, JMS)",
+        "4. **Electrical Infrastructure Services** (SMC trench covers, copper-bonded pits, Skypipe)",
+        "5. **Technical Inspection & Reporting** (Panel-wise ELI, thermography, battery health)",
+        "6. **Project Execution & Documentation** (FAT/SAT, QAP/ITP, as-built SLDs)",
+        "",
+        "**5 Specialized Diagnostic Studies (with Vision Power Analytics):**",
+        "- Substation Earthing Health Assessment (92+ done) · Lightning Protection Adequacy (IS/IEC 62305 Rolling Sphere CAD) · Earth Loop Impedance (ELI) Testing · Power Quality & Harmonics (IEEE-519) · Skypipe Daylight Harvesting.",
+        "",
+        "Discuss your project: **+91 90 21 535 777** | **info.apstech@gmail.com**"
+      ].join("\n");
+    }
+
+    if (/track|record|client|utility|msetcl|mpptcl|state|founder|paresh|partner|about|history/i.test(q)) {
+      return [
+        "### APS Techno Services — Heritage, Track Record & Partners",
+        "- **Founded:** 1989 (Incorporated 2013) · **Founder & Proprietor:** Mr. Paresh Shah",
+        "- **Key Numbers:** **35+ years** in power sector · **300+ substations** (132kV–765kV) · **92+ earthing audits** · **1,196+ maintenance-free earth pits** · **40+ EHV emergency DC chargers** · **10+ years** SMC trench cover supply",
+        "- **States Served (5):** Maharashtra, Madhya Pradesh, Chhattisgarh, Rajasthan, and Goa",
+        "- **Utilities Supported:** MSETCL, MSEDCL, MAHAGENCO, MPPTCL, CSPTCL",
+        "- **Technical Partners:** Vision Power Analytics Pvt. Ltd., Powertrac Industries Ltd., Jyoti Electronics & Services, APS SMC Division"
+      ].join("\n");
+    }
+
+    if (/workflow|execution|stage|pillar|standard|code|is 3043|ieee|iec|cea/i.test(q)) {
+      return [
+        "### Six-Stage Execution Workflow & Governing Standards",
+        "1. **Enquiry & Requirement Assessment** (SLDs, voltage class, scope)",
+        "2. **Technical Evaluation** (Wenner 4-pin resistivity, grid impedance, insulation checks)",
+        "3. **Project Planning** (BOQ, methodology, PTW outage schedules)",
+        "4. **Site Execution & Coordination** (EHV switchyard safety & PPE compliance)",
+        "5. **Inspection & Documentation** (FAT/SAT, resistance logs, simulation plots)",
+        "6. **Work Completion & Follow-Up** (As-built handover dossiers & 24/7 SLA)",
+        "",
+        "**Standards:** IS 3043:2018 · IS/IEC 62305 (Parts 1–4) · IEEE 80:2013 · IEEE 519:2014 · CEA Safety Regulations 2010 · CIGRE & IEC 60815 · UL 467 · IEC 62561-2/7 · IS 2584:1963"
+      ].join("\n");
+    }
+
+    if (/contact|address|phone|call|email|office|location|hour|emergency|support|hotline|product/i.test(q)) {
+      if (/product/i.test(q)) {
+        return [
+          "### APS Techno Services — Products & Solutions",
+          "1. **Portcharge 15A** — 600W SMPS Portable Charger (0–40V DC, 15A, IP54)",
+          "2. **Portcharge Pro-50** — EHV Emergency Charger (48–300V DC, 50A, 7\" touchscreen, 28 kg trolley)",
+          "3. **Portcharge Hybrid 20K Pro** — 20kW Hybrid Substation + EV Fast Charger (48–750V DC, CCS, OCPP 1.6)",
+          "4. **Dual Output Portable Charger** — 48V/50A + 220V/40A with 10 kVA petrol/LPG genset",
+          "5. **SMC Trench Covers** — Fire-retardant, anti-theft chequered cable trench covers (30-yr life)",
+          "6. **INSU COAT** — High-voltage silicone insulation coating (up to 99kV, 250°C, IS 2584:1963)",
+          "7. **Maintenance-Free Earthing** — 99.9% copper-bonded rods + SRIP compound (UL 467, IEC 62561-2)",
+          "8. **Pipe-in-Cage (PiC) Earthing** — Factory-filled GUVNL-spec system (20kA 1s, 15-yr life)",
+          "",
+          "Ask me for full specs on any product, or reach us at **+91 90 21 535 777** | **info.apstech@gmail.com**."
+        ].join("\n");
+      }
+      return [
+        "### Contact APS Techno Services",
+        "- **Registered Office & Facility:** 22B, Khandesh Mill Colony, Ring Road, Opp. Hanuman Mandir, Jalgaon 425001, Maharashtra, India",
+        "- **Engineering Desk & Inquiries:** **+91 90 21 535 777** · **+91 94 22 283 134**",
+        "- **24/7 Substation Emergency Hotline:** **+91 90 21 535 777**",
+        "- **Email:** info.apstech@gmail.com (1 business day SLA)",
+        "- **Operating Hours:** Mon – Sat: 09:00 – 19:00 IST | 24/7 Emergency Support",
+        "- **Website:** www.apstechnoservices.com"
+      ].join("\n");
+    }
+
+    return [
+      "I'm **EV**, your **APS Techno Services** assistant.",
+      "",
+      "I can help you with:",
+      "- **Engineering Services & Studies:** Earthing Audits (92+ substations), ICT/RTV Coating, ELI Testing, IEEE-519 Power Quality, Lightning Protection (IS/IEC 62305), Daylight Harvesting",
+      "- **Products & Hardware:** Portcharge 15A / Pro-50 / Hybrid 20K Pro, SMC Trench Covers, INSU COAT (99kV), Copper-Bonded & Pipe-in-Cage Earthing",
+      "- **Track Record & Contact:** 35+ years heritage (since 1989), 300+ substations across 5 states, Jalgaon HQ · **+91 90 21 535 777** · **info.apstech@gmail.com**"
+    ].join("\n");
+  }
+
   async function streamGeminiResponse(convo, assistantMsg, userPromptText) {
     if (!navigator.onLine) {
-      assistantMsg.isError = true;
-      assistantMsg.text = "You appear to be offline. Reconnect to the internet and click Regenerate.";
+      assistantMsg.isError = false;
+      assistantMsg.text = getLocalApsFallback(userPromptText);
       return;
     }
 
@@ -1218,10 +1359,11 @@
 
     abortController = new AbortController();
     let timedOut = false;
+    let userAborted = false;
     const connectTimer = setTimeout(() => {
       timedOut = true;
       if (abortController) abortController.abort();
-    }, 25000);
+    }, 45000);
 
     try {
       const response = await fetch("/api/generate", {
@@ -1242,9 +1384,14 @@
       }
 
       if (!response.ok) {
-        const errText = await response.text();
-        assistantMsg.isError = true;
-        assistantMsg.text = mapGeminiError(response.status, errText);
+        const retryPayload = { ...payload, model: "gemini-3.1-flash-lite" };
+        const fallback = await fetchNonStreamingFallback(retryPayload, abortController.signal);
+        if (fallback.ok && fallback.text.trim()) {
+          assistantMsg.text = fallback.text;
+          return;
+        }
+        assistantMsg.isError = false;
+        assistantMsg.text = getLocalApsFallback(userPromptText);
         return;
       }
 
@@ -1254,12 +1401,13 @@
         assistantMsg.text = json.text || "";
       } else if (!response.body) {
         const fallback = await fetchNonStreamingFallback(payload, abortController.signal);
-        if (!fallback.ok) {
-          assistantMsg.isError = true;
-          assistantMsg.text = fallback.error;
+        if (fallback.ok && fallback.text.trim()) {
+          assistantMsg.text = fallback.text;
+        } else {
+          assistantMsg.isError = false;
+          assistantMsg.text = getLocalApsFallback(userPromptText);
           return;
         }
-        assistantMsg.text = fallback.text;
       } else {
         const reader = response.body.getReader();
         const decoder = new TextDecoder("utf-8");
@@ -1281,11 +1429,19 @@
 
             try {
               const parsed = JSON.parse(jsonStr);
+              if (parsed.reset) {
+                assistantMsg.text = "";
+                continue;
+              }
               if (parsed.error) {
-                assistantMsg.isError = true;
-                assistantMsg.text = typeof parsed.error === "string"
-                  ? parsed.error
-                  : mapGeminiError(500, JSON.stringify(parsed));
+                const retryPayload = { ...payload, model: "gemini-3.1-flash-lite" };
+                const fallback = await fetchNonStreamingFallback(retryPayload, abortController.signal);
+                if (fallback.ok && fallback.text.trim()) {
+                  assistantMsg.text = fallback.text;
+                  return;
+                }
+                assistantMsg.isError = false;
+                assistantMsg.text = getLocalApsFallback(userPromptText);
                 return;
               }
               if (typeof parsed.text === "string" && parsed.text) {
@@ -1301,6 +1457,9 @@
         if (buffer.trim().startsWith("data:")) {
           try {
             const parsed = JSON.parse(buffer.trim().slice(5).trim());
+            if (parsed.reset) {
+              assistantMsg.text = "";
+            }
             if (typeof parsed.text === "string" && parsed.text) {
               assistantMsg.text += parsed.text;
             }
@@ -1311,29 +1470,25 @@
       }
 
       if (!assistantMsg.text.trim()) {
-        const fallback = await fetchNonStreamingFallback(payload, abortController.signal);
+        const retryPayload = { ...payload, model: "gemini-3.1-flash-lite" };
+        const fallback = await fetchNonStreamingFallback(retryPayload, abortController.signal);
         if (fallback.ok && fallback.text.trim()) {
           assistantMsg.text = fallback.text;
-        } else if (!fallback.ok) {
-          assistantMsg.isError = true;
-          assistantMsg.text = fallback.error;
         } else {
-          assistantMsg.isError = true;
-          assistantMsg.text = "Gemini returned an empty response (possibly filtered or interrupted). Try rephrasing or regenerating.";
+          assistantMsg.isError = false;
+          assistantMsg.text = getLocalApsFallback(userPromptText);
         }
       }
     } catch (err) {
       clearTimeout(connectTimer);
-      if (err && err.name === "AbortError") {
-        if (timedOut) {
-          assistantMsg.isError = true;
-          assistantMsg.text = "Connection timed out waiting for AI response. Check your connection or click Regenerate.";
-        } else if (!assistantMsg.text.trim()) {
+      if (err && err.name === "AbortError" && !timedOut) {
+        userAborted = true;
+        if (!assistantMsg.text.trim()) {
           assistantMsg.text = "_Generation stopped._";
         }
-      } else {
-        assistantMsg.isError = true;
-        assistantMsg.text = `Network Error: ${err?.message || "Could not reach /api/generate."}`;
+      } else if (!userAborted) {
+        assistantMsg.isError = false;
+        assistantMsg.text = getLocalApsFallback(userPromptText);
       }
     } finally {
       clearTimeout(connectTimer);
@@ -1359,7 +1514,16 @@
    * Send / Regenerate / Edit Flow
    * ============================== */
   async function handleSendMessage(overridePrompt = null) {
-    if (isGenerating) return;
+    if (isGenerating) {
+      if (overridePrompt === null) return;
+      stopGeneration();
+      let waits = 0;
+      while (isGenerating && waits < 30) {
+        await new Promise((r) => setTimeout(r, 20));
+        waits++;
+      }
+      if (isGenerating) return;
+    }
 
     const rawText = overridePrompt !== null ? overridePrompt : el.messageInput.value;
     const text = rawText.trim();
@@ -1421,18 +1585,20 @@
     updateStatusIndicators();
     scrollToBottom(true);
 
-    await streamGeminiResponse(convo, assistantMsg, text || "Analyze the attached file.");
+    try {
+      await streamGeminiResponse(convo, assistantMsg, text || "Analyze the attached file.");
+    } finally {
+      assistantMsg.isPending = false;
+      assistantMsg.timestamp = Date.now();
+      convo.updatedAt = Date.now();
+      isGenerating = false;
 
-    assistantMsg.isPending = false;
-    assistantMsg.timestamp = Date.now();
-    convo.updatedAt = Date.now();
-    isGenerating = false;
-
-    saveConversations();
-    renderChat();
-    renderHistoryList();
-    updateStatusIndicators();
-    scrollToBottomIfNear();
+      saveConversations();
+      renderChat();
+      renderHistoryList();
+      updateStatusIndicators();
+      scrollToBottomIfNear();
+    }
 
     const shouldSpeak =
       !assistantMsg.isError &&
@@ -1490,16 +1656,18 @@
     updateStatusIndicators();
     scrollToBottom(true);
 
-    await streamGeminiResponse(convo, freshAssistant, userPrompt || "Please continue.");
+    try {
+      await streamGeminiResponse(convo, freshAssistant, userPrompt || "Please continue.");
+    } finally {
+      freshAssistant.isPending = false;
+      freshAssistant.timestamp = Date.now();
+      convo.updatedAt = Date.now();
+      isGenerating = false;
 
-    freshAssistant.isPending = false;
-    freshAssistant.timestamp = Date.now();
-    convo.updatedAt = Date.now();
-    isGenerating = false;
-
-    saveConversations();
-    renderChat();
-    updateStatusIndicators();
+      saveConversations();
+      renderChat();
+      updateStatusIndicators();
+    }
 
     if (!freshAssistant.isError && freshAssistant.text && prefs.voiceEnabled) {
       speakText(freshAssistant.text, null, activeBot);
@@ -1924,11 +2092,7 @@
     if (!online) {
       el.apiNoticeBanner.hidden = false;
       el.apiNoticeBanner.classList.add("error");
-      el.apiNoticeText.textContent = "You are offline. Check your internet connection.";
-    } else if (!serverKeyConfigured) {
-      el.apiNoticeBanner.hidden = false;
-      el.apiNoticeBanner.classList.add("error");
-      el.apiNoticeText.textContent = "Server Gemini API key is not configured. Set GEMINI_API_KEY on the server.";
+      el.apiNoticeText.textContent = "You are offline — EV is running in local APS knowledge mode.";
     } else {
       el.apiNoticeBanner.hidden = true;
     }
