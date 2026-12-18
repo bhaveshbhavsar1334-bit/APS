@@ -125,13 +125,43 @@ function createAppServer(deps = {}) {
   });
 }
 
+const { exec } = require("child_process");
+
+function openBrowser(url) {
+  const cmd = process.platform === "win32"
+    ? `start "" "${url}"`
+    : process.platform === "darwin"
+      ? `open "${url}"`
+      : `xdg-open "${url}"`;
+  exec(cmd, () => {});
+}
+
 if (require.main === module) {
   loadDotEnv(path.join(__dirname, ".env"));
-  const port = Number(process.env.PORT) || 8080;
-  const server = createAppServer();
-  server.listen(port, () => {
-    console.log(`APS Techno Services & EV AI Assistant server listening on http://localhost:${port}`);
-  });
+  const basePort = Number(process.env.PORT) || 8080;
+  const shouldOpen = process.argv.includes("--open") || process.env.OPEN_BROWSER === "1";
+
+  const startOnPort = (port, attemptsLeft = 10) => {
+    const server = createAppServer();
+    server.on("error", (err) => {
+      if (err && err.code === "EADDRINUSE" && attemptsLeft > 0) {
+        startOnPort(port + 1, attemptsLeft - 1);
+        return;
+      }
+      console.error(`Failed to start server on port ${port}:`, err.message);
+      process.exit(1);
+    });
+    server.listen(port, () => {
+      const url = `http://localhost:${port}`;
+      console.log(`APS Techno Services & EV AI Assistant running at ${url}`);
+      console.log("Press Ctrl+C to stop the server.");
+      if (shouldOpen) {
+        openBrowser(url);
+      }
+    });
+  };
+
+  startOnPort(basePort);
 }
 
 module.exports = { createAppServer, loadDotEnv };

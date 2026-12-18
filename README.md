@@ -7,22 +7,25 @@
 
 ## How to Run Locally
 
-Simply open `index.html` in any modern web browser:
+No dependencies (`npm install` is not required — built with Node.js >= 18).
 
-```
-double-click  →  index.html
-```
+### Option 1: One-Click Launch (Windows)
+Double-click **`Start-APS-Website.bat`** in this folder. It starts the local server and opens **http://localhost:8080** automatically in your browser.
 
-Or serve with Python for local dev:
-
+### Option 2: Command Line
 ```bash
-# Python 3
-cd frontend
-python -m http.server 8080
-# then open http://localhost:8080
+npm start
+# or: npm run dev
+# or: npm run open   (starts server and opens browser)
 ```
+Then open **http://localhost:8080** in your browser.
 
-No npm, no build process, no dependencies to install.
+> **Environment setup:** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to enable live Gemini AI replies for **EV** (the local APS knowledge fallback still works even if offline).
+
+### Run Tests
+```bash
+npm test
+```
 
 ---
 

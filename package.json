@@ -5,6 +5,9 @@
   "description": "APS Techno Services corporate website with integrated EV AI Assistant",
   "scripts": {
     "start": "node server.js",
+    "dev": "node server.js",
+    "serve": "node server.js",
+    "open": "node server.js --open",
     "test": "node tests/run-tests.js"
   },
   "engines": {
