@@ -2,7 +2,7 @@
   "name": "aps-web",
   "version": "1.0.0",
   "private": true,
-  "description": "APS Techno Services corporate website with integrated EV AI Assistant",
+  "description": "APS Techno Services corporate website with integrated APS Buddy AI Assistant",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",

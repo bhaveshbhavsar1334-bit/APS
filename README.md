@@ -20,7 +20,7 @@ npm start
 ```
 Then open **http://localhost:8080** in your browser.
 
-> **Environment setup:** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to enable live Gemini AI replies for **EV** (the local APS knowledge fallback still works even if offline).
+> **Environment setup:** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to enable live Gemini AI replies for **APS Buddy** (the local APS knowledge fallback still works even if offline).
 
 ### Run Tests
 ```bash

@@ -1,5 +1,5 @@
 @echo off
-title APS Techno Services - Website & EV AI Assistant
+title APS Techno Services - Website & APS Buddy AI Assistant
 cd /d "%~dp0"
 
 where node >nul 2>&1
@@ -10,6 +10,6 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo Starting APS Techno Services Website + EV AI Assistant...
+echo Starting APS Techno Services Website + APS Buddy AI Assistant...
 node server.js --open
 pause

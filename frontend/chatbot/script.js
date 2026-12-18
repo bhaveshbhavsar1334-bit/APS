@@ -24,7 +24,7 @@
   const BOTS = [
     {
       id: "ev",
-      name: "EV",
+      name: "APS Buddy",
       role: "APS AI Assistant",
       voiceLabel: "Warm Male",
       avatar: "assets/assistant-avatar.png",
@@ -33,8 +33,8 @@
       rate: 1.0,
       voiceOffset: 0,
       preferredLang: "en-US",
-      greeting: "Hello! I am EV, your APS Techno Services AI assistant. Ask me about our substation engineering, earthing audits, Portcharge DC chargers, SMC trench covers, or contact details.",
-      systemPersona: "You are EV, the official, warm, knowledgeable AI assistant for APS Techno Services."
+      greeting: "Hello! I am APS Buddy, your APS Techno Services AI assistant. Ask me about our substation engineering, earthing audits, Portcharge DC chargers, SMC trench covers, or contact details.",
+      systemPersona: "You are APS Buddy, the official, warm, knowledgeable AI assistant for APS Techno Services."
     }
   ];
 
@@ -284,6 +284,13 @@
     } else if (!conversations.some((c) => c.id === activeId)) {
       activeId = conversations[0].id;
       saveActiveId();
+    }
+
+    if (window.self !== window.top && activeId) {
+      const current = getActiveConversation();
+      if (current && current.messages && current.messages.length > 0) {
+        createNewConversation(false);
+      }
     }
   }
 
@@ -1062,7 +1069,7 @@
       ""
     ];
     for (const m of convo.messages) {
-      const role = m.role === "user" ? "You" : "EV · APS AI Assistant";
+      const role = m.role === "user" ? "You" : "APS Buddy · APS AI Assistant";
       lines.push(`[${formatTime(m.timestamp)}] ${role}:`);
       if (m.attachmentName) lines.push(`(Attachment: ${m.attachmentName})`);
       lines.push(m.text || "");
@@ -1310,7 +1317,7 @@
     }
 
     return [
-      "I'm **EV**, your **APS Techno Services** assistant.",
+      "I'm **APS Buddy**, your **APS Techno Services** assistant.",
       "",
       "I can help you with:",
       "- **Engineering Services & Studies:** Earthing Audits (92+ substations), ICT/RTV Coating, ELI Testing, IEEE-519 Power Quality, Lightning Protection (IS/IEC 62305), Daylight Harvesting",
@@ -2092,7 +2099,7 @@
     if (!online) {
       el.apiNoticeBanner.hidden = false;
       el.apiNoticeBanner.classList.add("error");
-      el.apiNoticeText.textContent = "You are offline — EV is running in local APS knowledge mode.";
+      el.apiNoticeText.textContent = "You are offline — APS Buddy is running in local APS knowledge mode.";
     } else {
       el.apiNoticeBanner.hidden = true;
     }
@@ -2613,6 +2620,28 @@
     }
   }
 
+  function resetToFreshChat() {
+    if (isGenerating) stopGeneration();
+    stopSpeaking();
+    closeAllPopovers();
+    closeAllOverlays();
+    cancelEditMode();
+    clearPendingAttachment();
+    if (el.messageInput) {
+      el.messageInput.value = "";
+      autoResizeTextarea();
+    }
+    const convo = getActiveConversation();
+    if (convo && convo.messages.length > 0) {
+      createNewConversation(true);
+    } else {
+      renderChat();
+      renderHistoryList();
+    }
+    updateStatusIndicators();
+    checkServerHealth();
+  }
+
   /* ==============================
    * Init
    * ============================== */
@@ -2627,6 +2656,12 @@
     renderHistoryList();
     renderSavedList();
     checkServerHealth();
+    window.addEventListener("message", (e) => {
+      if (e.origin !== window.location.origin && window.location.origin !== "null") return;
+      if (e.data && e.data.type === "aps-buddy-reset-session") {
+        resetToFreshChat();
+      }
+    });
   }
 
   init();

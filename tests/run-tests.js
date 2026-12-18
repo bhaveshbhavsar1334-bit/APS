@@ -53,8 +53,9 @@ async function runStaticAndFrontendChecks() {
   assert(siteHtml.includes('chatbot/widget.js'), "APS index.html must include chatbot/widget.js");
   assert(widgetJs.includes('chatbot/index.html'), "widget.js must load chatbot/index.html");
 
-  // 0b. Single-agent EV rename check (no Leo or other characters)
-  assert(html.includes("EV"), "Chatbot HTML must use EV branding");
+  // 0b. Single-agent APS Buddy rename check (no Leo or other characters)
+  assert(html.includes("APS Buddy"), "Chatbot HTML must use APS Buddy branding");
+  assert(widgetJs.includes("APS Buddy"), "Widget JS must use APS Buddy branding");
   assert(!html.includes("voiceChatWidget"), "Multi-character Bots & Voices dock must be removed");
   for (const oldChar of ["Leo", "LEO", "leo", "Maya", "Aarav", "Nova", "Zara", "Max", "Elena"]) {
     const re = new RegExp(`\\b${oldChar}\\b`);
@@ -172,7 +173,7 @@ async function runStaticAndFrontendChecks() {
 
   const instrumented = js.replace(
     /init\(\);\r?\n\}\)\(\);/,
-    "init(); globalThis.__TEST_API = { detectLanguage, renderMarkdown, stripMarkdownForSpeech, mapGeminiError, getActiveBot, BOTS };\n})();"
+    "init(); globalThis.__TEST_API = { detectLanguage, renderMarkdown, stripMarkdownForSpeech, mapGeminiError, getActiveBot, BOTS, resetToFreshChat, getConversations: () => conversations, getActiveId: () => activeId };\n})();"
   );
   vm.runInNewContext(instrumented, sandbox);
 
@@ -185,9 +186,19 @@ async function runStaticAndFrontendChecks() {
   assert(!mockLocal.getItem("gemini_assistant_prefs_v2").includes("rememberApiKey"), "rememberApiKey flag stripped from prefs");
 
   const api = sandbox.__TEST_API;
-  assert.strictEqual(api.BOTS.length, 1, "Only a single agent (EV) must exist");
-  assert.strictEqual(api.getActiveBot().id, "ev", "Active bot must be EV (migrated from leo)");
-  assert.strictEqual(api.getActiveBot().name, "EV");
+  assert.strictEqual(api.BOTS.length, 1, "Only a single agent (APS Buddy) must exist");
+  assert.strictEqual(api.getActiveBot().id, "ev", "Active bot must resolve to APS Buddy");
+  assert.strictEqual(api.getActiveBot().name, "APS Buddy");
+
+  // Verify auto-refresh starts a clean chat when messages exist without deleting saved history
+  const convosBefore = api.getConversations();
+  convosBefore[0].messages.push({ id: "m1", role: "user", text: "Hello", timestamp: 1 });
+  const oldId = api.getActiveId();
+  api.resetToFreshChat();
+  assert.notStrictEqual(api.getActiveId(), oldId, "resetToFreshChat must open a fresh conversation");
+  assert.strictEqual(api.getConversations().length, 2, "Previous conversation must remain in history");
+  api.resetToFreshChat();
+  assert.strictEqual(api.getConversations().length, 2, "Calling resetToFreshChat on empty chat must not duplicate empty convos");
   assert.strictEqual(api.detectLanguage("Hello world"), "en-US");
   assert.strictEqual(api.detectLanguage("नमस्ते आप कैसे हैं"), "hi-IN");
   assert.strictEqual(api.detectLanguage("नमस्कार तुम्ही कसे आहात"), "mr-IN");
@@ -307,7 +318,7 @@ async function runServerIntegrationChecks() {
 
     const chatbotResp = await makeRequest(port, "GET", "/chatbot/");
     assert.strictEqual(chatbotResp.status, 200);
-    assert(chatbotResp.body.includes("EV · APS AI Assistant"));
+    assert(chatbotResp.body.includes("APS Buddy · APS AI Assistant"));
     assert(!chatbotResp.body.includes(SECRET));
 
     const methodCheck = await makeRequest(port, "GET", "/api/generate");

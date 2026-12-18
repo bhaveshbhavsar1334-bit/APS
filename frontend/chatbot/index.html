@@ -4,26 +4,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EV · APS Techno Services AI Assistant</title>
+  <title>APS Buddy · APS Techno Services AI Assistant</title>
   <link rel="icon" type="image/png" href="assets/assistant-avatar.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
   <div class="app-shell">
-    <main class="chat-card" aria-label="EV AI Assistant Chat Interface">
+    <main class="chat-card" aria-label="APS Buddy AI Assistant Chat Interface">
       <!-- Header -->
       <header class="chat-header">
         <div class="header-left">
           <div class="avatar-wrap" id="headerAvatarWrap">
-            <img src="assets/assistant-avatar.png" alt="EV Avatar" id="headerAvatarImg"
+            <img src="assets/assistant-avatar.png" alt="APS Buddy Avatar" id="headerAvatarImg"
               class="assistant-avatar" width="44" height="44" />
             <span class="status-dot" id="onlineStatusDot" aria-hidden="true"></span>
             <span class="speaking-ring" id="speakingRing" aria-hidden="true"></span>
           </div>
           <div class="header-meta">
             <div class="title-row">
-              <h1 class="assistant-name" id="headerAssistantName">EV · APS AI Assistant</h1>
+              <h1 class="assistant-name" id="headerAssistantName">APS Buddy · APS AI Assistant</h1>
               <span class="model-pill" id="headerModelPill" title="Active Gemini Model">gemini-3.1-flash-lite</span>
             </div>
             <p class="assistant-status" id="assistantStatus">
@@ -257,7 +257,7 @@
           </div>
 
           <textarea id="messageInput" class="message-input" rows="1"
-            placeholder="Ask EV about APS services, specs, or engineering (English, हिन्दी, मराठी, ગુજરાતી)..."
+            placeholder="Ask APS Buddy about APS services, specs, or engineering (English, हिन्दी, मराठी, ગુજરાતી)..."
             aria-label="Message input"></textarea>
 
           <button type="button" class="composer-icon-btn mic-btn" id="micBtn"
@@ -282,7 +282,7 @@
 
         <!-- Privacy Notice -->
         <p class="privacy-note">
-          EV · APS Techno Services Assistant. Chats stay locally in your browser.
+          APS Buddy · APS Techno Services Assistant. Chats stay locally in your browser.
         </p>
       </footer>
     </main>
@@ -324,7 +324,7 @@
   <section class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
     <div class="modal-header">
       <div>
-        <h2 id="settingsTitle">EV Assistant Settings</h2>
+        <h2 id="settingsTitle">APS Buddy Settings</h2>
         <p class="modal-subtitle">Configure Gemini model, voice responses, language, and storage</p>
       </div>
       <button type="button" class="icon-btn close-modal-btn" data-close="settingsModal"

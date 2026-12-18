@@ -153,7 +153,7 @@ if (require.main === module) {
     });
     server.listen(port, () => {
       const url = `http://localhost:${port}`;
-      console.log(`APS Techno Services & EV AI Assistant running at ${url}`);
+      console.log(`APS Techno Services & APS Buddy AI Assistant running at ${url}`);
       console.log("Press Ctrl+C to stop the server.");
       if (shouldOpen) {
         openBrowser(url);
